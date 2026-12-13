@@ -23,26 +23,37 @@ MAX_FANS = 32
 BUDGET = 2400.0    # sum of strength * (t1 - t0)
 MAX_STRENGTH = 40.0
 # ---- physics ------------------------------------------------------------------
-BUOY = 0.035       # upward accel per unit density (cells/step^2)
-VORT = 0.25        # vorticity confinement
+BUOY = 0.012       # upward accel per unit density (cells/step^2 at 256^2); was 0.035
+VORT = 0.1         # vorticity confinement; was 0.25
 DECAY = 0.999      # density decay per step
+VISC = 0.0         # velocity diffusion per step (explicit 5-point, keep <= 0.24); 0 = off
+DRAG = 1.0         # velocity multiplier per step; 1 = off (0.97-0.985 tested 12-13: plume no longer reaches the target, worse)
 SRC_POS = (0.5, 0.9)
-SRC_R = 0.035
-SRC_RATE = 0.25
+SRC_R = 0.05       # was 0.035
+SRC_RATE = 0.4     # was 0.25: ~12k cells of smoke at the end vs ~6.9k target cells (was 2k: IoU capped near 0.3)
 SRC_UP = 1.0       # initial upward speed in the source (cells/step)
-FAN_W = 0.025      # jet half-width (fraction of domain)
-FAN_L = 0.10       # jet reach before decaying (edge mode)
-FAN_GAIN = 0.004   # strength -> accel (cells/step^2)
+FAN_W = 0.02       # jet half-width (fraction of domain); was 0.025
+FAN_L = 0.30       # jet reach before decaying (edge mode); was 0.10
+FAN_GAIN = 0.025   # strength -> accel (cells/step^2 at 256^2); was 0.004
+
+# experiment overrides: SMOKE_OVR="BUOY=0.012,VORT=0.1"
+import os as _os
+for _kv in filter(None, _os.environ.get("SMOKE_OVR", "").split(",")):
+    _k, _v = _kv.split("=")
+    assert _k in globals(), _k
+    globals()[_k] = type(globals()[_k])(float(_v))
 
 
 class Sim:
     def __init__(self, n=N, steps=STEPS, device=None, mode="edge"):
         self.n, self.steps, self.mode = n, steps, mode
+        self.sc = n / 256.0     # rules are stated for 256^2; velocities are cells/step, so they scale with n
         self.dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
         c = (torch.arange(n, device=self.dev, dtype=torch.float32) + 0.5) / n
         self.Y, self.X = torch.meshgrid(c, c, indexing="ij")         # y down, x right, in [0,1]
         gy, gx = self.Y * 2 - 1, self.X * 2 - 1
         self.base = torch.stack([gx, gy], -1)[None]                  # (1,n,n,2) for grid_sample
+        self.srcv = None
         self.src = (((self.X - SRC_POS[0]) ** 2 + (self.Y - SRC_POS[1]) ** 2) < SRC_R ** 2).float()[None, None]
         # Neumann Poisson via mirrored FFT (compact 5-point Laplacian)
         k = torch.arange(2 * n, device=self.dev, dtype=torch.float32)
@@ -58,17 +69,22 @@ class Sim:
         return F.grid_sample(f, g, mode="bilinear", padding_mode=pad, align_corners=False)
 
     def project(self, u, v):
+        # MAC-style: u[i] sits on the right face of cell i, v[j] on the bottom face of cell j.
+        # The right/bottom wall faces are the last column/row (forced to 0); the left/top wall faces are implicit zeros.
         n = self.n
-        div = (u - F.pad(u, (1, 0, 0, 0), mode="replicate")[..., :, :-1]) + (v - F.pad(v, (0, 0, 1, 0), mode="replicate")[..., :-1, :])
+        u = torch.cat([u[..., :-1], torch.zeros_like(u[..., -1:])], -1)
+        v = torch.cat([v[..., :-1, :], torch.zeros_like(v[..., -1:, :])], -2)
+        div = (u - F.pad(u, (1, 0, 0, 0))[..., :, :-1]) + (v - F.pad(v, (0, 0, 1, 0))[..., :-1, :])
         m = torch.cat([div, div.flip(-1)], -1)
         m = torch.cat([m, m.flip(-2)], -2)
         p = torch.fft.irfft2(torch.fft.rfft2(m) * self.invL, s=(2 * n, 2 * n))[..., :n, :n]
+        # replicate pad => zero pressure gradient on the wall faces, which therefore stay 0
         u = u - (F.pad(p, (0, 1, 0, 0), mode="replicate")[..., :, 1:] - p)
         v = v - (F.pad(p, (0, 0, 0, 1), mode="replicate")[..., 1:, :] - p)
-        # walls: no flow through the boundary
-        u = torch.cat([torch.zeros_like(u[..., :1]), u[..., 1:-1], torch.zeros_like(u[..., -1:])], -1)
-        v = torch.cat([torch.zeros_like(v[..., :1, :]), v[..., 1:-1, :], torch.zeros_like(v[..., -1:, :])], -2)
         return u, v
+
+    def divergence(self, u, v):
+        return (u - F.pad(u, (1, 0, 0, 0))[..., :, :-1]) + (v - F.pad(v, (0, 0, 1, 0))[..., :-1, :])
 
     def vorticity(self, u, v):
         dx = lambda f: (F.pad(f, (0, 1, 0, 0), mode="replicate")[..., :, 1:] - F.pad(f, (1, 0, 0, 0), mode="replicate")[..., :, :-1]) * 0.5
@@ -77,7 +93,7 @@ class Sim:
         a = w.abs()
         nx, ny = dx(a), dy(a)
         mag = torch.sqrt(nx * nx + ny * ny + 1e-8)
-        return VORT * (ny / mag) * w, -VORT * (nx / mag) * w
+        return VORT * self.sc * (ny / mag) * w, -VORT * self.sc * (nx / mag) * w
 
     # -- fans --
     def fan_fields(self, P):
@@ -105,7 +121,7 @@ class Sim:
             g = torch.exp(-((X - a[..., None, None]) ** 2 + (Y - b[..., None, None]) ** 2) / (2 * FAN_W ** 2))
         return g * dxr[..., None, None], g * dyr[..., None, None]
 
-    def run(self, P, frames=None, hook=None):
+    def run(self, P, frames=None, damp=None):
         """P: (B,F,6) = a, b, angle, strength, t0, t1 (floats; times may be fractional). Returns final density (B,1,n,n)."""
         B = P.shape[0]
         fx, fy = self.fan_fields(P)
@@ -114,19 +130,26 @@ class Sim:
         u, v, d = z, z, z
         for t in range(self.steps):
             if t < CTRL_END:
-                act = (torch.clamp(t + 1 - T0, 0, 1) * torch.clamp(T1 - t, 0, 1)) * S * FAN_GAIN   # (B,F)
+                act = (torch.clamp(t + 1 - T0, 0, 1) * torch.clamp(T1 - t, 0, 1)) * S * (FAN_GAIN * self.sc)   # (B,F)
                 u = u + (act[..., None, None] * fx).sum(1, keepdim=True)
                 v = v + (act[..., None, None] * fy).sum(1, keepdim=True)
             if t < SRC_END:
                 d = d + SRC_RATE * self.src
-                v = v * (1 - self.src) + (-SRC_UP) * self.src
-            v = v - BUOY * d
+                v = v * (1 - self.src) + (-SRC_UP * self.sc) * self.src
+            v = v - (BUOY * self.sc) * d
             wx, wy = self.vorticity(u, v)
             u, v = u + wx, v + wy
             u, v = self.project(u, v)
             u, v = self.advect(u, u, v, "border"), self.advect(v, u, v, "border")
             u, v = self.project(u, v)
+            if VISC > 0:
+                lap = lambda f: F.avg_pool2d(F.pad(f, (1, 1, 1, 1), mode="replicate"), 3, 1) * 9 - F.pad(f, (1, 1, 1, 1), mode="replicate")[..., 1:-1, 1:-1] * 9
+                u, v = u + VISC / 3 * lap(u), v + VISC / 3 * lap(v)      # 9-point Laplacian (sum of 8 neighbours - 8 f) / 3
+            if DRAG != 1.0:
+                u, v = u * DRAG, v * DRAG
             d = self.advect(d, u, v, "zeros") * DECAY
+            if damp is not None:      # soft truncated BPTT: shrink the gradient flowing back through the state
+                u, v, d = (x.detach() + damp * (x - x.detach()) for x in (u, v, d))
             if frames is not None:
                 frames(t, d, u, v)
         return d

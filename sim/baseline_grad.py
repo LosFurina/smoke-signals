@@ -11,7 +11,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("target"); ap.add_argument("out")
     ap.add_argument("--mode", default="edge"); ap.add_argument("--fans", type=int, default=24)
-    ap.add_argument("--minutes", type=float, default=8); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--minutes", type=float, default=8); ap.add_argument("--seed", type=int, default=0); ap.add_argument("--lr", type=float, default=0.08)
     a = ap.parse_args()
     torch.manual_seed(a.seed)
     sim = S.Sim(mode=a.mode)
@@ -20,7 +20,7 @@ def main():
     # raw parameters, mapped into legal ranges
     raw = torch.randn(1, Fn, 6, device=sim.dev) * 0.8
     raw.requires_grad_(True)
-    opt = torch.optim.Adam([raw], lr=0.08)
+    opt = torch.optim.Adam([raw], lr=a.lr)
 
     def legal(r):
         if a.mode == "edge":
