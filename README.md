@@ -1,7 +1,5 @@
 # Smoke Signals
 
-> DRAFT — private. Copy to be reviewed before release.
-
 Can an AI write with smoke? A smoke plume rises from a single source. Contestants may only place timed fans. When the fans stop, the smoke has to drift into a target shape on its own. Machine-scored, continuous, no answer key.
 
 ## Status
