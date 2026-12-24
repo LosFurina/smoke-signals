@@ -58,7 +58,7 @@ gcc -O2 -o smoke engine/smoke.c -lm
 ## What was removed from the transcripts
 
 - Streaming deltas (only complete messages and tool results are kept), system/init events, network logs and stderr.
-- Encrypted reasoning blobs and signatures (`thinkingSignature`, `encrypted_content`, `signature`).
+- Encrypted reasoning blobs and signatures (`thinkingSignature`, `encrypted_content`, `signature`), and the account tier in the Gemini CLI handshake.
 - The host's home path and username are replaced with `/home/player` and `player`; the API proxy prefix is removed from model names.
 
 Nothing else was edited. Raw runs are kept privately.
