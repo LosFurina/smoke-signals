@@ -11,3 +11,6 @@ See `sim/TASK_v0.zh.md` and the header of `sim/smoke_v0.c`.
 
 ## Game data
 `data/` holds every game shown in the video: the warm-up, the main event (GPT-6.3 vs GPT-6.2, 6 games), Claude's 7 games after the event, and the 3 codex reruns. That covers full transcripts, every saved answer, score curves, and the engine and targets the games were judged with. See `data/README.md`.
+
+## License
+Code (simulators, baselines, tools, and `data/engine/smoke.c`) is under the MIT License, see `LICENSE`. Game data in `data/` (transcripts, saved answers, scores, targets) is under CC BY 4.0, see `data/LICENSE`.

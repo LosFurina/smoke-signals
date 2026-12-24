@@ -62,3 +62,6 @@ gcc -O2 -o smoke engine/smoke.c -lm
 - The host's home path and username are replaced with `/home/player` and `player`; the API proxy prefix is removed from model names.
 
 Nothing else was edited. Raw runs are kept privately.
+
+## License
+The data in this folder is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (full text in `LICENSE`): use it for anything, credit "Smoke Signals, LosFurina" with a link to this repository. `engine/smoke.c` is code and is under the MIT License in the repository root.
