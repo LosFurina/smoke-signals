@@ -1,0 +1,236 @@
+[
+ {
+  "batch": "2026-12-13-trial",
+  "game": "smoke_edge1",
+  "target": "63",
+  "player": "fable",
+  "model": "Claude Fable",
+  "harness": "claude",
+  "final": 0.308
+ },
+ {
+  "batch": "2026-12-13-trial",
+  "game": "smoke_edge1",
+  "target": "63",
+  "player": "neon",
+  "model": "Gemini 4 Neon",
+  "harness": "agy",
+  "final": 0.385
+ },
+ {
+  "batch": "2026-12-13-trial",
+  "game": "smoke_edge_gpt",
+  "target": "63",
+  "player": "astra63",
+  "model": "GPT-6.3 Astra",
+  "harness": "codex",
+  "final": 0.651
+ },
+ {
+  "batch": "2026-12-13-trial",
+  "game": "smoke_edge_gpt",
+  "target": "63",
+  "player": "astra",
+  "model": "GPT-6.2 Astra",
+  "harness": "codex",
+  "final": 0.479
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_63_g1",
+  "target": "63",
+  "player": "omp63",
+  "model": "GPT-6.3 Astra",
+  "harness": "omp",
+  "final": 0.645052
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_63_g1",
+  "target": "63",
+  "player": "omp62",
+  "model": "GPT-6.2 Astra",
+  "harness": "omp",
+  "final": 0.571017
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_63_g2",
+  "target": "63",
+  "player": "omp62",
+  "model": "GPT-6.2 Astra",
+  "harness": "omp",
+  "final": 0.592925
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_63_g2",
+  "target": "63",
+  "player": "omp63",
+  "model": "GPT-6.3 Astra",
+  "harness": "omp",
+  "final": 0.643245
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_heart_ring_g1",
+  "target": "heart_ring",
+  "player": "omp63",
+  "model": "GPT-6.3 Astra",
+  "harness": "omp",
+  "final": 0.792034
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_heart_ring_g1",
+  "target": "heart_ring",
+  "player": "omp62",
+  "model": "GPT-6.2 Astra",
+  "harness": "omp",
+  "final": 0.770466
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_heart_ring_g2",
+  "target": "heart_ring",
+  "player": "omp62",
+  "model": "GPT-6.2 Astra",
+  "harness": "omp",
+  "final": 0.707096
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_heart_ring_g2",
+  "target": "heart_ring",
+  "player": "omp63",
+  "model": "GPT-6.3 Astra",
+  "harness": "omp",
+  "final": 0.774766
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_ri_g1",
+  "target": "ri",
+  "player": "omp63",
+  "model": "GPT-6.3 Astra",
+  "harness": "omp",
+  "final": 0.845587
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_ri_g1",
+  "target": "ri",
+  "player": "omp62",
+  "model": "GPT-6.2 Astra",
+  "harness": "omp",
+  "final": 0.63245
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_ri_g2",
+  "target": "ri",
+  "player": "omp62",
+  "model": "GPT-6.2 Astra",
+  "harness": "omp",
+  "final": 0.687734
+ },
+ {
+  "batch": "2026-12-13-main",
+  "game": "smokeE_ri_g2",
+  "target": "ri",
+  "player": "omp63",
+  "model": "GPT-6.3 Astra",
+  "harness": "omp",
+  "final": 0.83845
+ },
+ {
+  "batch": "2026-12-20-claude",
+  "game": "smokeF_63_g1",
+  "target": "63",
+  "player": "fable",
+  "model": "Claude Fable",
+  "harness": "claude",
+  "final": 0.268002
+ },
+ {
+  "batch": "2026-12-20-claude",
+  "game": "smokeF_63_g2",
+  "target": "63",
+  "player": "fable",
+  "model": "Claude Fable",
+  "harness": "claude",
+  "final": 0.349437
+ },
+ {
+  "batch": "2026-12-20-claude",
+  "game": "smokeF_heart_ring_g1",
+  "target": "heart_ring",
+  "player": "fable",
+  "model": "Claude Fable",
+  "harness": "claude",
+  "final": 0.276221
+ },
+ {
+  "batch": "2026-12-20-claude",
+  "game": "smokeF_heart_ring_g2",
+  "target": "heart_ring",
+  "player": "fable",
+  "model": "Claude Fable",
+  "harness": "claude",
+  "final": 0.469203
+ },
+ {
+  "batch": "2026-12-20-claude",
+  "game": "smokeF_ri_g1",
+  "target": "ri",
+  "player": "fable",
+  "model": "Claude Fable",
+  "harness": "claude",
+  "final": 0.471444
+ },
+ {
+  "batch": "2026-12-20-claude",
+  "game": "smokeF_ri_g2",
+  "target": "ri",
+  "player": "fable",
+  "model": "Claude Fable",
+  "harness": "claude",
+  "final": 0.429081
+ },
+ {
+  "batch": "2026-12-20-claude",
+  "game": "smokeF_63_g1r",
+  "target": "63",
+  "player": "fable",
+  "model": "Claude Fable",
+  "harness": "claude",
+  "final": 0.254337
+ },
+ {
+  "batch": "2026-12-23-codex-rerun",
+  "game": "smokeX_63_cx62_medium_r1",
+  "target": "63",
+  "player": "cx62",
+  "model": "GPT-6.2 Astra",
+  "harness": "codex",
+  "final": 0.52434
+ },
+ {
+  "batch": "2026-12-23-codex-rerun",
+  "game": "smokeX_63_cx62_medium_r2",
+  "target": "63",
+  "player": "cx62",
+  "model": "GPT-6.2 Astra",
+  "harness": "codex",
+  "final": 0.544369
+ },
+ {
+  "batch": "2026-12-23-codex-rerun",
+  "game": "smokeX_63_cx62_low_r1",
+  "target": "63",
+  "player": "cx62",
+  "model": "GPT-6.2 Astra",
+  "harness": "codex",
+  "final": 0.524366
+ }
+]

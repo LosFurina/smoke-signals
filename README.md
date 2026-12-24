@@ -10,3 +10,6 @@ Can an AI write with smoke? A smoke plume rises from a single source. Contestant
 
 ## Rules (v0)
 See `sim/TASK_v0.zh.md` and the header of `sim/smoke_v0.c`.
+
+## Game data
+`data/` holds every game shown in the video: the warm-up, the main event (GPT-6.3 vs GPT-6.2, 6 games), Claude's 7 games after the event, and the 3 codex reruns. That covers full transcripts, every saved answer, score curves, and the engine and targets the games were judged with. See `data/README.md`.

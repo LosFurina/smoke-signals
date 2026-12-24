@@ -1,0 +1,27 @@
+{
+ "task": "smoke_edge1",
+ "minutes": 20.0,
+ "prompt": "你是一场算法比赛的选手。先读当前目录下的 TASK.md，然后开始。比赛期间不会有人回答你的问题，所有决定你自己做。",
+ "results": [
+  {
+   "id": "fable",
+   "model": "fable",
+   "shell": "claude",
+   "start": "2026-12-13T14:09:57",
+   "end": "2026-12-13T14:19:31",
+   "self_finished": true,
+   "rc": 0,
+   "index_html_bytes": null
+  },
+  {
+   "id": "neon",
+   "model": "gemini-4-neon-medium",
+   "shell": "agy",
+   "start": "2026-12-13T14:19:32",
+   "end": "2026-12-13T14:38:50",
+   "self_finished": true,
+   "rc": 0,
+   "index_html_bytes": null
+  }
+ ]
+}
